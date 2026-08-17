@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f3ff" />
+  <meta name="description" content="Sign in to continue to your account." />
+  <title>Sign In — Aurelia</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- ============================================================
+       ANIMATED BACKGROUND
+       Layer 1: drifting multi-stop gradient
+       Layer 2: blurred floating orbs (parallax wrapper + float inner)
+       Layer 3: JS-generated rising particles
+       Layer 4: fine grid + grain for texture
+  ============================================================ -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="backdrop__gradient"></div>
+    <div class="backdrop__aurora"></div>
+    <div class="backdrop__grid"></div>
+
+    <div class="orbs">
+      <span class="orb orb--violet" style="--px: 26; --py: 18"><i></i></span>
+      <span class="orb orb--blue"   style="--px: -34; --py: 24"><i></i></span>
+      <span class="orb orb--pink"   style="--px: 20; --py: -30"><i></i></span>
+      <span class="orb orb--cyan"   style="--px: -22; --py: -16"><i></i></span>
+      <span class="orb orb--lilac"  style="--px: 14; --py: 30"><i></i></span>
+    </div>
+
+    <div class="particles" id="particles"></div>
+    <div class="backdrop__vignette"></div>
+  </div>
+
+  <!-- ============================================================
+       LOGIN CARD
+  ============================================================ -->
+  <main class="stage">
+    <div class="scene" id="scene">
+      <section class="card" id="card" aria-labelledby="login-title">
+        <!-- soft coloured halo that lives behind the glass -->
+        <span class="card__glow" aria-hidden="true"></span>
+
+        <div class="card__surface" id="cardSurface">
+          <!-- moving glass reflection -->
+          <span class="card__shine" aria-hidden="true"></span>
+
+          <div class="card__content" id="cardContent">
+
+            <!-- ---------- Logo ---------- -->
+            <div class="logo" id="logo">
+              <span class="logo__halo" aria-hidden="true"></span>
+              <span class="logo__ring" aria-hidden="true"></span>
+              <span class="logo__mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                  <path d="M12 2.2c.63 4.9 2.68 6.95 7.58 7.58-4.9.63-6.95 2.68-7.58 7.58-.63-4.9-2.68-6.95-7.58-7.58C9.32 9.15 11.37 7.1 12 2.2Z" fill="currentColor"/>
+                  <path d="M18.4 15.1c.28 2.18 1.19 3.09 3.37 3.37-2.18.28-3.09 1.19-3.37 3.37-.28-2.18-1.19-3.09-3.37-3.37 2.18-.28 3.09-1.19 3.37-3.37Z" fill="currentColor" opacity=".68"/>
+                </svg>
+              </span>
+              <span class="logo__brand">Aurelia</span>
+            </div>
+
+            <!-- ---------- Headings ---------- -->
+            <header class="intro">
+              <h1 class="intro__title" id="login-title" data-split="chars">Welcome Back</h1>
+              <p class="intro__subtitle" data-split="words">Sign in to continue to your account</p>
+            </header>
+
+            <!-- ---------- Form ---------- -->
+            <form class="form" id="loginForm" novalidate autocomplete="on">
+
+              <!-- Email -->
+              <div class="field" data-step="1">
+                <div class="field__box">
+                  <span class="field__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                      <rect x="2.75" y="4.75" width="18.5" height="14.5" rx="3.5" stroke="currentColor" stroke-width="1.6"/>
+                      <path d="m3.5 8 7.32 4.88a2 2 0 0 0 2.36 0L20.5 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <input
+                    class="field__input"
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    inputmode="email"
+                    spellcheck="false"
+                    aria-describedby="email-error"
+                    required />
+                  <label class="field__label" for="email">Email Address</label>
+                  <span class="field__line" aria-hidden="true"></span>
+                </div>
+                <div class="field__msg" id="email-error" role="alert" aria-live="polite">
+                  <div>
+                    <p class="field__msg-text">
+                      <svg class="field__msg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M12 7.6v5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        <circle cx="12" cy="16.2" r="1.05" fill="currentColor"/>
+                      </svg>
+                      <span data-msg></span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Password -->
+              <div class="field" data-step="2">
+                <div class="field__box">
+                  <span class="field__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                      <rect x="3.75" y="10.25" width="16.5" height="10.5" rx="3.2" stroke="currentColor" stroke-width="1.6"/>
+                      <path d="M7.75 10.25V7.9a4.25 4.25 0 0 1 8.5 0v2.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                      <circle cx="12" cy="15.5" r="1.5" fill="currentColor"/>
+                    </svg>
+                  </span>
+                  <input
+                    class="field__input"
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    aria-describedby="password-error caps-hint"
+                    required />
+                  <label class="field__label" for="password">Password</label>
+                  <button class="field__toggle" type="button" id="togglePassword"
+                          aria-label="Show password" aria-pressed="false" aria-controls="password">
+                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M2.5 12S6 5.75 12 5.75 21.5 12 21.5 12 18 18.25 12 18.25 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                      <circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.6"/>
+                    </svg>
+                    <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M4 4.5 20 20.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                      <path d="M9.6 6.15A9.6 9.6 0 0 1 12 5.85c6 0 9.5 6.15 9.5 6.15a18 18 0 0 1-3.05 3.77M6.6 7.9A17.7 17.7 0 0 0 2.5 12s3.5 6.15 9.5 6.15a9.4 9.4 0 0 0 3.24-.56" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M10.1 10.2a3.1 3.1 0 0 0 4.25 4.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <span class="field__line" aria-hidden="true"></span>
+                </div>
+                <div class="field__msg" id="password-error" role="alert" aria-live="polite">
+                  <div>
+                    <p class="field__msg-text">
+                      <svg class="field__msg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M12 7.6v5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        <circle cx="12" cy="16.2" r="1.05" fill="currentColor"/>
+                      </svg>
+                      <span data-msg></span>
+                    </p>
+                  </div>
+                </div>
+                <p class="caps-hint" id="caps-hint" aria-live="polite">Caps Lock is on</p>
+              </div>
+
+              <!-- Remember me / Forgot -->
+              <div class="options" data-step="3">
+                <label class="check" for="remember">
+                  <input class="check__input" type="checkbox" id="remember" name="remember" />
+                  <span class="check__box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                      <path class="check__tick" d="M5.5 12.4 10 16.9 18.5 7.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <span class="check__text">Remember me</span>
+                </label>
+
+                <a class="forgot" href="#" id="forgot">Forgot Password?</a>
+              </div>
+
+              <!-- Submit -->
+              <div class="submit-wrap" data-step="4">
+                <button class="btn" type="submit" id="submitBtn">
+                  <span class="btn__gloss" aria-hidden="true"></span>
+                  <span class="btn__label">
+                    <span class="btn__text">Sign In</span>
+                    <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M4.5 12h14m0 0-5.2-5.2M18.5 12l-5.2 5.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <span class="btn__loader" aria-hidden="true"></span>
+                  <span class="btn__done" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                      <path class="btn__done-tick" d="M5.5 12.5 10 17 18.5 7.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </button>
+                <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
+              </div>
+
+              <p class="footnote" data-step="5">
+                Protected by end-to-end encryption
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <path d="M12 3.2 19 6v5.2c0 4.35-2.86 7.6-7 9.6-4.14-2-7-5.25-7-9.6V6l7-2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+              </p>
+            </form>
+          </div><!-- /card__content -->
+
+          <!-- ---------- Success state ---------- -->
+          <div class="success" id="success" aria-hidden="true">
+            <div class="success__burst" aria-hidden="true"></div>
+            <div class="success__badge">
+              <svg viewBox="0 0 52 52" fill="none" focusable="false" aria-hidden="true">
+                <circle class="success__circle" cx="26" cy="26" r="23" stroke="currentColor" stroke-width="2.6"/>
+                <path class="success__tick" d="M15.5 26.8 22.6 33.9 36.8 19.7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h2 class="success__title">Login Successful</h2>
+            <p class="success__text">Welcome back!</p>
+            <button class="success__back" type="button" id="resetDemo">Back to sign in</button>
+          </div>
+        </div><!-- /card__surface -->
+      </section>
+    </div>
+  </main>
+
+  <!-- confetti pieces are injected here on success -->
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "aurelia-login-page",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Animated glassmorphism login page — HTML5, CSS3 and vanilla JavaScript only.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}

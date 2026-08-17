@@ -1,0 +1,1526 @@
+/* ============================================================================
+   AURELIA — Premium animated login page
+   ----------------------------------------------------------------------------
+   01. Design tokens
+   02. Reset & base
+   03. Animated background (gradient · aurora · orbs · particles)
+   04. Stage, scene & card shell (animated border · glow · glass shine)
+   05. Logo
+   06. Headings (character / word reveal)
+   07. Input fields & floating labels
+   08. Remember me & forgot password
+   09. Sign-in button (gloss · ripple · loader · done)
+   10. Success state & confetti
+   11. Entrance choreography (staggered timeline)
+   12. Responsive
+   13. Reduced motion
+   ========================================================================== */
+
+
+/* ==========================================================================
+   01. DESIGN TOKENS
+   ========================================================================== */
+:root {
+  /* --- Surface palette (soft light theme) --- */
+  --c-white:        #ffffff;
+  --c-lavender:     #f4f0ff;
+  --c-sky:          #eef7ff;
+  --c-blush:        #fdf1f8;
+  --c-ice:          #f0fbff;
+  --c-mist:         #f7f5fd;
+
+  /* --- Accent palette --- */
+  --a-violet:       #9d8bf7;
+  --a-violet-deep:  #6b57e8;      /* 5.1:1 — links, focus rings, active labels */
+  --a-blue:         #7bb0ff;
+  --a-blue-deep:    #5b8ef5;
+  --a-pink:         #f9a8d4;
+  --a-cyan:         #86dff2;
+  --a-lilac:        #c9b8ff;
+  --a-mint:         #6fd7b4;
+  --a-rose:         #f4809b;      /* borders / glows only — too light for text */
+
+  /* --- Ink ---
+     Every value below clears 4.5:1 on the card's near-white glass except
+     --ink-ghost, which is only ever used for icons and hairlines. */
+  --ink:            #2c2745;      /* 13.4:1 */
+  --ink-soft:       #6a6588;      /*  5.5:1 */
+  --ink-faint:      #757190;      /*  4.6:1 */
+  --ink-ghost:      #9c98b6;      /* icons / borders only */
+
+  /* --- Semantic --- */
+  --c-error:        #cd3d69;      /*  4.7:1 */
+  --c-success:      #1a7f61;      /*  4.9:1 */
+
+  /* --- Glass --- */
+  --glass-bg:       rgba(255, 255, 255, 0.58);
+  --glass-bg-solid: rgba(255, 255, 255, 0.82);
+  --glass-brd:      rgba(255, 255, 255, 0.75);
+  --field-bg:       rgba(255, 255, 255, 0.55);
+
+  /* --- Gradients --- */
+  --grad-brand:     linear-gradient(115deg, #8f7cf5 0%, #7ba8ff 46%, #86dff2 100%);
+  --grad-brand-alt: linear-gradient(115deg, #7ba8ff 0%, #a58bff 50%, #f9a8d4 100%);
+  /* Deeper indigo→blue reserved for anything that carries white on top of it:
+     the pastel brand gradient only reaches ~1.5:1 against white at its cyan end. */
+  --grad-btn:       linear-gradient(115deg, #6d55e8 0%, #5a66e2 52%, #4370c8 100%);
+  /* NOTE: the rotating border gradient is declared inline on .card__surface::before —
+     a var(--angle) nested inside a :root token would be substituted once, at :root,
+     and the angle would never animate. */
+
+  /* --- Shadows --- */
+  --sh-field:       0 1px 2px rgba(76, 62, 130, .04);
+  --sh-field-focus: 0 6px 20px -6px rgba(124, 106, 240, .32);
+  --sh-btn:         0 8px 22px -8px rgba(112, 96, 235, .55),
+                    0 2px 6px rgba(112, 96, 235, .18);
+  --sh-btn-hover:   0 16px 34px -10px rgba(112, 96, 235, .62),
+                    0 4px 12px rgba(112, 96, 235, .22);
+
+  /* --- Geometry --- */
+  --r-card:         30px;
+  --r-field:        16px;
+  --r-btn:          16px;
+
+  /* --- Motion --- */
+  --e-out:          cubic-bezier(.22, 1, .36, 1);
+  --e-inout:        cubic-bezier(.65, 0, .35, 1);
+  --e-spring:       cubic-bezier(.34, 1.42, .58, 1);
+  --e-soft:         cubic-bezier(.4, 0, .2, 1);
+
+  /* --- Pointer state (updated from JS) --- */
+  --mx: 0;
+  --my: 0;
+}
+
+/* Animated angle used by the rotating card border. */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+
+/* ==========================================================================
+   02. RESET & BASE
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* The card's halo deliberately bleeds past the card; on narrow screens that
+   bleed reaches past the viewport, so both elements clamp the x axis. */
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: hidden;
+  background: var(--c-mist);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+               'Helvetica Neue', Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, p { margin: 0; }
+button { font: inherit; color: inherit; }
+
+/* Consistent, visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2.5px solid var(--a-violet-deep);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+:focus:not(:focus-visible) { outline: none; }
+
+::selection {
+  background: rgba(157, 139, 247, .25);
+  color: var(--ink);
+}
+
+
+/* ==========================================================================
+   03. ANIMATED BACKGROUND
+   ========================================================================== */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* --- 3.1 Drifting gradient ------------------------------------------------
+   An oversized multi-stop gradient slides across the viewport forever. */
+.backdrop__gradient {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(125deg,
+      #ffffff 0%, #f4f0ff 18%, #eef7ff 36%,
+      #fdf1f8 54%, #f0fbff 72%, #f4f0ff 86%, #ffffff 100%);
+  background-size: 420% 420%;
+  animation: gradient-drift 26s ease-in-out infinite;
+}
+
+@keyframes gradient-drift {
+  0%   { background-position:   0% 50%; }
+  25%  { background-position:  55% 12%; }
+  50%  { background-position: 100% 50%; }
+  75%  { background-position:  45% 88%; }
+  100% { background-position:   0% 50%; }
+}
+
+/* --- 3.2 Aurora veil: slow radial washes over the gradient --------------- */
+.backdrop__aurora {
+  position: absolute;
+  inset: -30%;
+  background:
+    radial-gradient(38% 44% at 22% 26%, rgba(176,158,255,.22), transparent 68%),
+    radial-gradient(42% 40% at 78% 22%, rgba(140,190,255,.20), transparent 70%),
+    radial-gradient(46% 46% at 70% 82%, rgba(255,178,222,.18), transparent 70%),
+    radial-gradient(40% 42% at 18% 78%, rgba(140,226,244,.19), transparent 70%);
+  filter: blur(6px);
+  animation: aurora-swim 34s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes aurora-swim {
+  0%   { transform: translate3d(0,0,0)        rotate(0deg)   scale(1); }
+  33%  { transform: translate3d(-3%, 2%, 0)   rotate(3deg)   scale(1.06); }
+  66%  { transform: translate3d(2.5%, -2%, 0) rotate(-2.5deg) scale(1.03); }
+  100% { transform: translate3d(0,0,0)        rotate(0deg)   scale(1); }
+}
+
+/* --- 3.3 Faint grid for a technical, product-like texture ---------------- */
+.backdrop__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right,  rgba(120,105,190,.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120,105,190,.055) 1px, transparent 1px);
+  background-size: 62px 62px;
+  mask-image: radial-gradient(ellipse 78% 68% at 50% 46%, #000 25%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 46%, #000 25%, transparent 78%);
+  animation: grid-shift 40s linear infinite;
+}
+
+@keyframes grid-shift {
+  to { background-position: 62px 62px, 62px 62px; }
+}
+
+/* --- 3.4 Floating blurred orbs ------------------------------------------
+   Outer <span> handles mouse parallax, inner <i> handles the endless float,
+   so the two transforms never fight each other. */
+.orbs { position: absolute; inset: 0; }
+
+.orb {
+  position: absolute;
+  display: block;
+  transform: translate3d(calc(var(--mx) * var(--px) * 1px),
+                         calc(var(--my) * var(--py) * 1px), 0);
+  transition: transform .9s var(--e-out);
+  will-change: transform;
+}
+
+.orb > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  opacity: .42;                 /* kept low so the page reads as light, not tinted */
+  will-change: transform;
+}
+
+.orb--violet { top: -12%;  left: -8%;  width: 46vmax; height: 46vmax; }
+.orb--blue   { top: 4%;    right: -14%; width: 42vmax; height: 42vmax; }
+.orb--pink   { bottom: -18%; left: 6%;  width: 40vmax; height: 40vmax; }
+.orb--cyan   { bottom: -10%; right: 2%; width: 34vmax; height: 34vmax; }
+.orb--lilac  { top: 38%;   left: 42%;  width: 26vmax; height: 26vmax; }
+
+.orb--violet > i {
+  background: radial-gradient(circle at 34% 32%, rgba(178,158,255,.92), rgba(178,158,255,0) 68%);
+  filter: blur(46px);
+  animation: float-a 21s ease-in-out infinite;
+}
+.orb--blue > i {
+  background: radial-gradient(circle at 62% 40%, rgba(140,186,255,.90), rgba(140,186,255,0) 68%);
+  filter: blur(52px);
+  animation: float-b 27s ease-in-out infinite -4s;
+}
+.orb--pink > i {
+  background: radial-gradient(circle at 44% 58%, rgba(255,172,216,.82), rgba(255,172,216,0) 68%);
+  filter: blur(56px);
+  animation: float-c 24s ease-in-out infinite -9s;
+}
+.orb--cyan > i {
+  background: radial-gradient(circle at 56% 44%, rgba(139,226,245,.86), rgba(139,226,245,0) 68%);
+  filter: blur(44px);
+  animation: float-d 19s ease-in-out infinite -2s;
+}
+.orb--lilac > i {
+  background: radial-gradient(circle at 50% 50%, rgba(214,200,255,.72), rgba(214,200,255,0) 70%);
+  filter: blur(40px);
+  animation: float-b 31s ease-in-out infinite -14s;
+  opacity: .5;
+}
+
+/* Four different paths so the field never reads as a loop. */
+@keyframes float-a {
+  0%   { transform: translate3d(0,0,0) scale(1); }
+  28%  { transform: translate3d(6vw, 4vh, 0) scale(1.1); }
+  55%  { transform: translate3d(2vw, 9vh, 0) scale(.94); }
+  80%  { transform: translate3d(-4vw, 3vh, 0) scale(1.06); }
+  100% { transform: translate3d(0,0,0) scale(1); }
+}
+@keyframes float-b {
+  0%   { transform: translate3d(0,0,0) scale(1); }
+  32%  { transform: translate3d(-7vw, 6vh, 0) scale(1.12); }
+  61%  { transform: translate3d(-3vw, -5vh, 0) scale(.92); }
+  85%  { transform: translate3d(4vw, 2vh, 0) scale(1.04); }
+  100% { transform: translate3d(0,0,0) scale(1); }
+}
+@keyframes float-c {
+  0%   { transform: translate3d(0,0,0) scale(1); }
+  25%  { transform: translate3d(5vw, -7vh, 0) scale(.95); }
+  58%  { transform: translate3d(10vw, -2vh, 0) scale(1.14); }
+  82%  { transform: translate3d(3vw, 4vh, 0) scale(1.02); }
+  100% { transform: translate3d(0,0,0) scale(1); }
+}
+@keyframes float-d {
+  0%   { transform: translate3d(0,0,0) scale(1); }
+  30%  { transform: translate3d(-5vw, -6vh, 0) scale(1.08); }
+  64%  { transform: translate3d(3vw, -10vh, 0) scale(.9); }
+  88%  { transform: translate3d(-2vw, -3vh, 0) scale(1.05); }
+  100% { transform: translate3d(0,0,0) scale(1); }
+}
+
+/* --- 3.5 Rising particles (elements generated in script.js) --------------
+   Mouse drift lives on the container so it can't clash with the rise
+   keyframes on each particle. */
+.particles {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--mx) * 16px), calc(var(--my) * 11px), 0);
+  transition: transform 1.3s var(--e-out);
+}
+
+.particle {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 50%;
+  background: var(--p-color, rgba(160,140,240,.75));
+  opacity: 0;
+  animation: particle-rise var(--p-dur, 20s) linear var(--p-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes particle-rise {
+  0%   { opacity: 0;   transform: translate3d(0, 0, 0) scale(.5); }
+  10%  { opacity: var(--p-opacity, .7); }
+  50%  { transform: translate3d(var(--p-sway, 20px), -52vh, 0) scale(1); }
+  85%  { opacity: var(--p-opacity, .7); }
+  100% { opacity: 0;   transform: translate3d(0, -106vh, 0) scale(.6); }
+}
+
+/* --- 3.6 Vignette ------------------------------------------------------- */
+.backdrop__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 92% 78% at 50% 46%,
+              transparent 42%, rgba(120,108,175,.09) 100%);
+}
+
+
+/* ==========================================================================
+   04. STAGE · SCENE · CARD SHELL
+   ========================================================================== */
+.stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(20px, 5vh, 56px) 20px;
+  /* `clip` (not `hidden`) so the x axis is trimmed while a tall card can
+     still scroll vertically. */
+  overflow-x: clip;
+}
+
+/* Perspective container — the 3D tilt is applied to .card inside it. */
+.scene {
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+  width: 100%;
+  max-width: 440px;
+}
+
+.card {
+  position: relative;
+  transform-style: preserve-3d;
+  /* JS writes --rx / --ry on hover; the transition smooths the return. */
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .5s var(--e-out);
+  will-change: transform;
+}
+
+/* --- 4.1 Coloured halo behind the glass --------------------------------- */
+.card__glow {
+  position: absolute;
+  inset: -14% -10%;
+  border-radius: 50%;
+  background:
+    radial-gradient(50% 50% at 30% 30%, rgba(160,140,250,.40), transparent 70%),
+    radial-gradient(50% 50% at 72% 40%, rgba(130,185,255,.36), transparent 72%),
+    radial-gradient(50% 50% at 50% 80%, rgba(255,176,220,.34), transparent 72%);
+  filter: blur(42px);
+  opacity: 0;
+  transform: translateZ(-60px) scale(.9);
+  animation: glow-in 1.6s var(--e-out) .25s forwards,
+             glow-breathe 9s ease-in-out 2s infinite;
+  pointer-events: none;
+}
+
+@keyframes glow-in {
+  to { opacity: .85; transform: translateZ(-60px) scale(1); }
+}
+@keyframes glow-breathe {
+  0%, 100% { opacity: .85; }
+  50%      { opacity: .55; }
+}
+
+/* --- 4.2 Glass surface --------------------------------------------------- */
+.card__surface {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.50) 46%, rgba(255,255,255,.66) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  backdrop-filter: blur(26px) saturate(165%);
+  /* --sx / --sy are written by the tilt handler so the shadow shifts with the
+     card instead of staying glued underneath it. */
+  box-shadow:
+    0 2px 6px rgba(76, 62, 130, .05),
+    calc(var(--sx, 0px) * .45) calc(12px + var(--sy, 0px) * .45) 28px rgba(76, 62, 130, .07),
+    var(--sx, 0px) calc(42px + var(--sy, 0px)) 80px -28px rgba(76, 62, 130, .22),
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 -1px 0 rgba(255,255,255,.42);
+  transition: box-shadow .55s var(--e-out);
+
+  /* Entrance: rise + scale + de-blur (see §11). */
+  opacity: 0;
+  transform: translateY(46px) scale(.95);
+  filter: blur(14px);
+  animation: card-in 1.15s var(--e-out) .1s forwards;
+  will-change: transform, opacity, filter;
+}
+
+/* Once the entrance is done JS adds .is-settled: this drops the permanent
+   filter layer (better text rendering) and releases the animation. */
+.card__surface.is-settled {
+  animation: none;
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@keyframes card-in {
+  0%   { opacity: 0; transform: translateY(46px) scale(.95); filter: blur(14px); }
+  60%  { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) scale(1);      filter: blur(0px); }
+}
+
+/* --- 4.3 Rotating gradient border --------------------------------------- */
+.card__surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1.6px;
+  background: conic-gradient(from var(--angle),
+      rgba(190,170,255,.10) 0deg,
+      rgba(178,158,252,.95) 55deg,
+      rgba(140,190,255,.95) 130deg,
+      rgba(255,182,222,.88) 205deg,
+      rgba(126,216,240,.95) 285deg,
+      rgba(190,170,255,.10) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  animation: border-spin 9s linear infinite, border-pulse 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes border-spin  { to { --angle: 360deg; } }
+@keyframes border-pulse { 0%,100% { opacity: 1; } 50% { opacity: .62; } }
+
+/* Static hairline so the edge never disappears completely. */
+.card__surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  border: 1px solid var(--glass-brd);
+  pointer-events: none;
+}
+
+/* --- 4.4 Glass reflection: a soft highlight sweeps across, occasionally --- */
+.card__shine {
+  position: absolute;
+  top: -60%;
+  left: -70%;
+  width: 45%;
+  height: 220%;
+  z-index: 4;
+  background: linear-gradient(100deg,
+      rgba(255,255,255,0) 0%,
+      rgba(255,255,255,.42) 45%,
+      rgba(255,255,255,.62) 52%,
+      rgba(255,255,255,0) 100%);
+  transform: rotate(14deg);
+  filter: blur(6px);
+  pointer-events: none;
+  animation: shine-sweep 8.5s var(--e-inout) 2.4s infinite;
+}
+
+@keyframes shine-sweep {
+  0%          { left: -70%; opacity: 0; }
+  6%          { opacity: .9; }
+  34%         { left: 145%; opacity: 0; }
+  34.01%,100% { left: -70%; opacity: 0; }
+}
+
+.card__content {
+  position: relative;
+  z-index: 1;
+  padding: clamp(30px, 5vw, 42px) clamp(24px, 5vw, 40px) clamp(26px, 4vw, 34px);
+  transition: opacity .5s var(--e-soft), transform .6s var(--e-out), filter .5s var(--e-soft);
+}
+
+
+/* ==========================================================================
+   05. LOGO
+   ========================================================================== */
+.logo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.logo__mark {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 21px;
+  color: #fff;
+  background: var(--grad-brand);
+  background-size: 200% 200%;
+  box-shadow: 0 10px 26px -8px rgba(120, 100, 240, .62),
+              inset 0 1px 0 rgba(255,255,255,.55);
+  animation: logo-hue 8s ease-in-out infinite;
+}
+.logo__mark svg { width: 32px; height: 32px; }
+
+@keyframes logo-hue {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+/* Expanding glow behind the mark. */
+.logo__halo {
+  position: absolute;
+  top: 31px;
+  left: 50%;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(150,130,250,.55), rgba(150,130,250,0) 68%);
+  filter: blur(14px);
+  animation: halo-pulse 4.2s ease-in-out infinite;
+}
+
+@keyframes halo-pulse {
+  0%, 100% { transform: scale(.86); opacity: .55; }
+  50%      { transform: scale(1.16); opacity: .95; }
+}
+
+/* Thin ring that keeps expanding outward like a radar ping. */
+.logo__ring {
+  position: absolute;
+  top: 31px;
+  left: 50%;
+  width: 62px;
+  height: 62px;
+  margin: -31px 0 0 -31px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(150,130,250,.5);
+  animation: ring-ping 3.6s var(--e-out) infinite;
+}
+
+@keyframes ring-ping {
+  0%   { transform: scale(1);   opacity: .6; }
+  70%  { transform: scale(1.5); opacity: 0; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.logo__brand {
+  position: relative;
+  z-index: 2;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* Entrance + endless drift, chained on one element. */
+.logo__mark,
+.logo__halo,
+.logo__ring { transform-origin: center; }
+
+.logo {
+  opacity: 0;
+  animation: logo-in 1s var(--e-spring) .32s forwards,
+             logo-float 6s ease-in-out 1.5s infinite;
+}
+
+@keyframes logo-in {
+  0%   { opacity: 0; transform: translateY(14px) scale(.5) rotate(-14deg); }
+  70%  { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+@keyframes logo-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-6px) rotate(1.2deg); }
+}
+
+
+/* ==========================================================================
+   06. HEADINGS — character / word reveal
+   ========================================================================== */
+.intro { text-align: center; margin-bottom: 28px; }
+
+.intro__title {
+  font-size: clamp(1.6rem, 5.4vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.intro__subtitle {
+  font-size: .935rem;
+  color: var(--ink-soft);
+  letter-spacing: -.005em;
+}
+
+/* Split units injected by script.js.
+   Each unit rises out of a blur; --i staggers it, --base offsets the group. */
+.split {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(16px);
+  filter: blur(7px);
+  animation-name: split-in;
+  animation-duration: .9s;
+  animation-timing-function: var(--e-out);
+  animation-fill-mode: forwards;
+  animation-delay: calc(var(--base, 0s) + var(--i, 0) * var(--step, .04s));
+  will-change: transform, opacity, filter;
+}
+.split--space { width: .28em; }
+
+@keyframes split-in {
+  0%   { opacity: 0; transform: translateY(16px); filter: blur(7px); }
+  100% { opacity: 1; transform: translateY(0);    filter: blur(0);   }
+}
+
+.intro__subtitle .split { --base: 1.02s; --step: .055s; }
+
+/* Title letters additionally carry a light-wave that travels through the word.
+   (A background-clip:text gradient can't be used here — every letter is its own
+   blurred/transformed box, so the clip would break.) */
+.intro__title .split {
+  animation-name: split-in, char-wave;
+  animation-duration: .9s, 5.4s;
+  animation-timing-function: var(--e-out), ease-in-out;
+  animation-fill-mode: forwards, none;
+  animation-iteration-count: 1, infinite;
+  animation-delay:
+    calc(.62s + var(--i, 0) * .038s),
+    calc(3.1s + var(--i, 0) * .075s);
+}
+
+@keyframes char-wave {
+  0%, 84%, 100% { color: var(--ink); text-shadow: none; }
+  92%           { color: #7b68ef; text-shadow: 0 4px 16px rgba(123,104,239,.4); }
+}
+
+
+/* ==========================================================================
+   07. FIELDS & FLOATING LABELS
+   ========================================================================== */
+.form { display: block; }
+
+.field { position: relative; margin-bottom: 16px; }
+
+.field__box {
+  position: relative;
+  height: 64px;
+  border-radius: var(--r-field);
+  background: var(--field-bg);
+  border: 1.5px solid rgba(160, 150, 205, .26);
+  box-shadow: var(--sh-field);
+  transition: border-color .35s var(--e-soft),
+              background .35s var(--e-soft),
+              box-shadow .4s var(--e-soft),
+              transform .4s var(--e-out);
+  will-change: transform;
+}
+
+/* Focus: lift, brighten, glow. */
+.field__box:hover { border-color: rgba(150, 138, 205, .42); }
+
+.field:focus-within .field__box {
+  transform: translateY(-3px);
+  background: rgba(255,255,255,.9);
+  border-color: rgba(107, 87, 232, .9);          /* 4.4:1 against the glass */
+  box-shadow: var(--sh-field-focus), 0 0 0 4px rgba(150, 130, 245, .16);
+}
+
+/* Gradient underline that draws in from the centre on focus. */
+.field__line {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--grad-brand);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform .45s var(--e-out), opacity .3s var(--e-soft);
+}
+.field:focus-within .field__line { transform: scaleX(1); opacity: 1; }
+
+/* --- 7.1 Icon ----------------------------------------------------------- */
+.field__icon {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  width: 21px;
+  height: 21px;
+  margin-top: -10.5px;
+  color: var(--ink-ghost);
+  transition: color .35s var(--e-soft), transform .5s var(--e-spring);
+  pointer-events: none;
+}
+.field__icon svg { width: 100%; height: 100%; display: block; }
+
+.field:focus-within .field__icon {
+  color: var(--a-violet-deep);
+  transform: scale(1.12) translateY(-1px);
+}
+.field.has-error .field__icon { color: var(--c-error); }
+
+/* --- 7.2 Input ---------------------------------------------------------- */
+.field__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 25px 16px 8px 47px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 500;
+  color: var(--ink);
+  caret-color: var(--a-violet-deep);
+}
+/* Text inputs always match :focus-visible in Chrome, so the shared ring from
+   §02 would double up on the field's own indicator. The field supplies its own
+   instead — a 4.4:1 violet border, a 4px halo, a lift and a drawn underline —
+   which is a stronger focus signal than an outline alone. */
+.field__input:focus { outline: none; }
+.field--password .field__input,
+#password { padding-right: 52px; }
+
+.field__input::placeholder {
+  color: var(--ink-faint);
+  opacity: 0;
+  transition: opacity .3s var(--e-soft) .05s;
+}
+.field__input:focus::placeholder { opacity: 1; }
+
+/* Keep the glass look through Chrome's autofill. */
+.field__input:-webkit-autofill,
+.field__input:-webkit-autofill:hover,
+.field__input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px transparent inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* --- 7.3 Floating label -------------------------------------------------- */
+.field__label {
+  position: absolute;
+  top: 50%;
+  left: 47px;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  font-size: .95rem;
+  font-weight: 500;
+  color: var(--ink-faint);
+  pointer-events: none;
+  transition: transform .42s var(--e-spring),
+              color .32s var(--e-soft),
+              opacity .3s var(--e-soft),
+              letter-spacing .42s var(--e-out);
+  white-space: nowrap;
+}
+
+.field__input:focus ~ .field__label,
+.field__input:not(:placeholder-shown) ~ .field__label {
+  transform: translateY(calc(-50% - 14px)) scale(.76);
+  letter-spacing: .045em;
+  color: var(--a-violet-deep);
+}
+.field__input:not(:focus):not(:placeholder-shown) ~ .field__label { color: var(--ink-faint); }
+.field.has-error .field__input ~ .field__label { color: var(--c-error); }
+
+/* --- 7.4 Password visibility toggle ------------------------------------- */
+.field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-top: -19px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink-ghost);
+  cursor: pointer;
+  transition: color .3s var(--e-soft), background .3s var(--e-soft), transform .3s var(--e-spring);
+}
+.field__toggle:hover { color: var(--a-violet-deep); background: rgba(150,130,245,.10); }
+.field__toggle:active { transform: scale(.9); }
+
+.field__toggle svg {
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+  transition: opacity .3s var(--e-soft), transform .45s var(--e-spring);
+}
+.field__toggle .icon-eye     { opacity: 1; transform: rotate(0deg)   scale(1); }
+.field__toggle .icon-eye-off { opacity: 0; transform: rotate(-45deg) scale(.55); }
+
+.field__toggle[aria-pressed="true"] .icon-eye     { opacity: 0; transform: rotate(45deg) scale(.55); }
+.field__toggle[aria-pressed="true"] .icon-eye-off { opacity: 1; transform: rotate(0deg)  scale(1); }
+
+/* --- 7.5 Error state ----------------------------------------------------- */
+.field.has-error .field__box {
+  border-color: rgba(244, 128, 155, .75);
+  background: rgba(255, 247, 249, .8);
+  box-shadow: 0 6px 18px -8px rgba(244, 128, 155, .45), 0 0 0 4px rgba(244, 128, 155, .12);
+}
+.field.has-error .field__line { background: linear-gradient(90deg, var(--a-rose), var(--a-pink)); }
+
+/* Height animates from 0 → auto without a layout jump. */
+.field__msg {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows .42s var(--e-out), opacity .3s var(--e-soft);
+}
+.field__msg > div { overflow: hidden; }
+.field.has-error .field__msg { grid-template-rows: 1fr; opacity: 1; }
+
+.field__msg-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px 0 6px;
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--c-error);
+  transform: translateY(-4px);
+  transition: transform .42s var(--e-out);
+}
+.field.has-error .field__msg-text { transform: translateY(0); }
+
+.field__msg-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  animation: msg-icon-in .5s var(--e-spring) both;
+}
+@keyframes msg-icon-in {
+  0%   { transform: scale(0) rotate(-90deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Short, smooth horizontal shake. */
+.field.is-shaking .field__box { animation: shake .5s cubic-bezier(.36,.07,.19,.97); }
+
+@keyframes shake {
+  0%, 100%    { transform: translateX(0); }
+  15%         { transform: translateX(-8px); }
+  30%         { transform: translateX(7px); }
+  45%         { transform: translateX(-5px); }
+  60%         { transform: translateX(4px); }
+  78%         { transform: translateX(-2px); }
+}
+
+/* --- 7.6 Caps Lock hint -------------------------------------------------- */
+.caps-hint {
+  overflow: hidden;
+  max-height: 0;
+  padding-left: 6px;
+  font-size: .76rem;
+  font-weight: 500;
+  color: #b08a2e;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: max-height .35s var(--e-out), opacity .3s var(--e-soft), transform .35s var(--e-out);
+}
+.caps-hint.is-on { max-height: 28px; opacity: 1; transform: translateY(0); padding-top: 7px; }
+
+
+/* ==========================================================================
+   08. REMEMBER ME & FORGOT PASSWORD
+   ========================================================================== */
+.options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 24px;
+}
+
+/* --- 8.1 Animated checkbox ---------------------------------------------- */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.check__input {
+  position: absolute;
+  width: 1px; height: 1px;
+  opacity: 0;
+  margin: 0;
+}
+
+.check__box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  border: 1.6px solid rgba(160, 150, 205, .5);
+  background: rgba(255,255,255,.7);
+  color: #fff;
+  transition: background .35s var(--e-soft), border-color .35s var(--e-soft),
+              transform .4s var(--e-spring), box-shadow .4s var(--e-soft);
+}
+.check:hover .check__box { border-color: var(--a-violet); transform: scale(1.06); }
+
+.check__box svg { width: 15px; height: 15px; }
+
+/* Checkmark draws itself with a dash offset. */
+.check__tick {
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  transition: stroke-dashoffset .42s var(--e-out) .06s;
+}
+
+.check__input:checked ~ .check__box {
+  background: var(--grad-btn);
+  border-color: transparent;
+  box-shadow: 0 5px 14px -5px rgba(124,106,240,.7), 0 0 0 4px rgba(150,130,245,.14);
+  animation: check-pop .45s var(--e-spring);
+}
+.check__input:checked ~ .check__box .check__tick { stroke-dashoffset: 0; }
+
+.check__input:focus-visible ~ .check__box {
+  outline: 2.5px solid var(--a-violet-deep);
+  outline-offset: 3px;
+}
+
+@keyframes check-pop {
+  0%   { transform: scale(1); }
+  42%  { transform: scale(1.24); }
+  100% { transform: scale(1); }
+}
+
+.check__text {
+  font-size: .87rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  transition: color .3s var(--e-soft);
+}
+.check:hover .check__text { color: var(--ink); }
+
+/* --- 8.2 Forgot password link ------------------------------------------- */
+.forgot {
+  position: relative;
+  font-size: .87rem;
+  font-weight: 600;
+  color: var(--a-violet-deep);
+  text-decoration: none;
+  transition: color .3s var(--e-soft);
+}
+.forgot::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1.6px;
+  border-radius: 2px;
+  background: var(--grad-brand-alt);
+  transform: scaleX(0);
+  transform-origin: left center;   /* underline grows left → right */
+  transition: transform .42s var(--e-out);
+}
+.forgot:hover { color: var(--a-blue-deep); }
+.forgot:hover::after,
+.forgot:focus-visible::after { transform: scaleX(1); }
+
+/* Tapped state: a small confirmation pulse (see script.js). */
+.forgot.is-pinged { animation: forgot-ping .6s var(--e-spring); }
+@keyframes forgot-ping {
+  0%   { transform: translateY(0); }
+  35%  { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+
+
+/* ==========================================================================
+   09. SIGN-IN BUTTON
+   ========================================================================== */
+.submit-wrap { position: relative; }
+
+.btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-btn);
+  overflow: hidden;
+  cursor: pointer;
+  color: #fff;
+  background: var(--grad-btn);
+  background-size: 200% 200%;
+  background-position: 0% 50%;
+  box-shadow: var(--sh-btn);
+  isolation: isolate;
+  transition: transform .35s var(--e-spring),
+              box-shadow .4s var(--e-soft),
+              background-position .7s var(--e-soft),
+              width .5s var(--e-out),
+              opacity .3s var(--e-soft);
+  will-change: transform;
+}
+
+/* Ambient glow that swells on hover. */
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(140,120,245,.75), transparent 70%);
+  filter: blur(18px);
+  opacity: 0;
+  transition: opacity .45s var(--e-soft);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: var(--sh-btn-hover);
+  background-position: 100% 50%;
+}
+.btn:hover:not(:disabled)::before { opacity: .85; }
+.btn:active:not(:disabled) { transform: translateY(-1px) scale(.985); }
+
+/* Idle shimmer + shine sweep on hover. */
+.btn__gloss {
+  position: absolute;
+  top: -60%;
+  left: -40%;
+  width: 32%;
+  height: 220%;
+  background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0));
+  transform: rotate(16deg);
+  pointer-events: none;
+  animation: btn-gloss 5.5s var(--e-inout) 1.5s infinite;
+}
+@keyframes btn-gloss {
+  0%           { left: -40%; opacity: 0; }
+  8%           { opacity: 1; }
+  40%          { left: 130%; opacity: 0; }
+  40.01%, 100% { left: -40%; opacity: 0; }
+}
+.btn:hover .btn__gloss { animation-duration: 1.6s; animation-delay: 0s; }
+
+.btn__label {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: .012em;
+  transition: opacity .3s var(--e-soft), transform .35s var(--e-out);
+}
+.btn__arrow {
+  width: 18px;
+  height: 18px;
+  transform: translateX(-3px);
+  opacity: .85;
+  transition: transform .4s var(--e-spring), opacity .3s var(--e-soft);
+}
+.btn:hover .btn__arrow { transform: translateX(2px); opacity: 1; }
+
+/* --- 9.1 Ripple (elements created in script.js) -------------------------- */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.62), rgba(255,255,255,.12) 70%);
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  animation: ripple-out .72s var(--e-out) forwards;
+}
+@keyframes ripple-out {
+  0%   { transform: translate(-50%, -50%) scale(0);   opacity: .85; }
+  100% { transform: translate(-50%, -50%) scale(1);   opacity: 0; }
+}
+
+/* --- 9.2 Loading --------------------------------------------------------- */
+.btn__loader {
+  grid-area: 1 / 1;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(255,255,255,0), #fff);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+          mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+  opacity: 0;
+  transform: scale(.5);
+  transition: opacity .3s var(--e-soft), transform .4s var(--e-spring);
+}
+
+.btn.is-loading {
+  width: 74%;
+  margin: 0 auto;
+  cursor: progress;
+  transform: none;
+  box-shadow: 0 10px 26px -10px rgba(112,96,235,.7);
+}
+.btn.is-loading .btn__label { opacity: 0; transform: translateY(-10px) scale(.9); }
+.btn.is-loading .btn__loader {
+  opacity: 1;
+  transform: scale(1);
+  animation: spin .8s linear infinite;
+}
+.btn.is-loading .btn__gloss { animation-duration: 1.1s; animation-delay: 0s; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* --- 9.3 Done ------------------------------------------------------------ */
+.btn__done {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity .3s var(--e-soft), transform .5s var(--e-spring);
+}
+.btn__done svg { width: 100%; height: 100%; }
+.btn__done-tick {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  transition: stroke-dashoffset .5s var(--e-out) .12s;
+}
+
+.btn.is-done {
+  width: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #64d4ae, #7fdcd0);
+  box-shadow: 0 12px 30px -10px rgba(90, 205, 170, .8);
+}
+.btn.is-done .btn__label,
+.btn.is-done .btn__loader { opacity: 0; transform: scale(.6); animation: none; }
+.btn.is-done .btn__done { opacity: 1; transform: scale(1); }
+.btn.is-done .btn__done-tick { stroke-dashoffset: 0; }
+.btn.is-done .btn__gloss { animation: none; opacity: 0; }
+
+.btn:disabled { cursor: default; }
+
+/* --- 9.4 Status line & footnote ------------------------------------------ */
+/* Space is reserved permanently so appearing/disappearing status text never
+   nudges the button or the footnote. */
+.form__status {
+  min-height: 1.15rem;
+  margin-top: 10px;
+  text-align: center;
+  font-size: .82rem;
+  font-weight: 500;
+  line-height: 1.15rem;
+  color: var(--ink-faint);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity .35s var(--e-soft), transform .35s var(--e-out);
+}
+.form__status.is-visible { opacity: 1; transform: translateY(0); }
+.form__status[data-tone="error"]   { color: var(--c-error); }
+.form__status[data-tone="success"] { color: var(--c-success); }
+
+.footnote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 18px;
+  font-size: .76rem;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+.footnote svg {
+  width: 14px;
+  height: 14px;
+  animation: shield-glint 5s ease-in-out infinite;
+}
+@keyframes shield-glint {
+  0%, 100% { opacity: .7; transform: scale(1); }
+  50%      { opacity: 1;  transform: scale(1.1); }
+}
+
+
+/* ==========================================================================
+   10. SUCCESS STATE & CONFETTI
+   ========================================================================== */
+.success {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 32px;
+  text-align: center;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgba(255,255,255,.72), rgba(248,252,255,.62));
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(.97);
+  transition: opacity .5s var(--e-soft), transform .6s var(--e-out), visibility 0s .6s;
+}
+
+.card.is-success .success {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  transition: opacity .5s var(--e-soft) .15s, transform .7s var(--e-out) .15s, visibility 0s;
+}
+
+/* Form content dissolves behind the panel. */
+.card.is-success .card__content {
+  opacity: 0;
+  transform: translateY(-14px) scale(.97);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* The whole card gets a green-tinted glow on success. */
+.card.is-success .card__surface {
+  box-shadow: 0 2px 6px rgba(76,62,130,.05),
+              0 18px 44px rgba(90, 200, 170, .22),
+              0 42px 90px -30px rgba(90, 200, 170, .38),
+              inset 0 1px 0 rgba(255,255,255,.9);
+  animation: success-glow 2.4s var(--e-out) infinite;
+}
+@keyframes success-glow {
+  0%, 100% { filter: saturate(1); }
+  50%      { filter: saturate(1.14) brightness(1.02); }
+}
+
+/* Expanding ring behind the badge. */
+.success__burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 90px;
+  height: 90px;
+  margin: -105px 0 0 -45px;
+  border-radius: 50%;
+  border: 2px solid rgba(110, 214, 180, .6);
+  opacity: 0;
+}
+.card.is-success .success__burst { animation: burst 1.3s var(--e-out) .35s 2; }
+@keyframes burst {
+  0%   { transform: scale(.5); opacity: .85; }
+  100% { transform: scale(2.3); opacity: 0; }
+}
+
+.success__badge {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  color: #4cc79c;
+  background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.95), rgba(226,250,242,.9));
+  box-shadow: 0 12px 30px -10px rgba(76, 199, 156, .6), inset 0 0 0 1px rgba(255,255,255,.9);
+  opacity: 0;
+  transform: scale(.5);
+}
+.card.is-success .success__badge {
+  animation: badge-in .8s var(--e-spring) .3s forwards,
+             badge-float 4s ease-in-out 1.1s infinite;
+}
+@keyframes badge-in {
+  0%   { opacity: 0; transform: scale(.5) rotate(-25deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes badge-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+.success__badge svg { width: 52px; height: 52px; overflow: visible; }
+
+/* Circle then tick, both drawn with dash offsets. */
+.success__circle {
+  stroke-dasharray: 145;
+  stroke-dashoffset: 145;
+  opacity: .38;
+}
+.success__tick {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+}
+.card.is-success .success__circle { animation: draw 1s var(--e-out) .4s forwards; }
+.card.is-success .success__tick   { animation: draw .55s var(--e-out) .95s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+.success__title,
+.success__text,
+.success__back {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.card.is-success .success__title { animation: rise-in .7s var(--e-out) 1.05s forwards; }
+.card.is-success .success__text  { animation: rise-in .7s var(--e-out) 1.2s forwards; }
+.card.is-success .success__back  { animation: rise-in .7s var(--e-out) 1.5s forwards; }
+
+@keyframes rise-in {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.success__title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.success__text {
+  font-size: .95rem;
+  color: var(--ink-soft);
+}
+
+.success__back {
+  margin-top: 22px;
+  padding: 9px 18px;
+  border: 1.5px solid rgba(160,150,205,.35);
+  border-radius: 12px;
+  background: rgba(255,255,255,.7);
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color .3s var(--e-soft), border-color .3s var(--e-soft),
+              background .3s var(--e-soft), transform .3s var(--e-spring);
+}
+.success__back:hover {
+  color: var(--a-violet-deep);
+  border-color: rgba(140,120,240,.5);
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+/* --- 10.1 Confetti (pieces created in script.js) -------------------------- */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Three nested layers so X drift, Y arc and spin can each have their own
+   timing function without fighting over `transform`. */
+.conf {
+  position: absolute;
+  top: var(--oy, 50%);
+  left: var(--ox, 50%);
+  animation: conf-x var(--dur, 1.7s) linear var(--delay, 0s) forwards,
+             conf-fade var(--dur, 1.7s) ease-in var(--delay, 0s) forwards;
+}
+.conf > i {
+  display: block;
+  animation: conf-y var(--dur, 1.7s) var(--delay, 0s) forwards;
+}
+.conf > i > b {
+  display: block;
+  width: var(--w, 8px);
+  height: var(--h, 12px);
+  border-radius: var(--br, 2px);
+  background: var(--col, #c9b8ff);
+  animation: conf-spin var(--dur, 1.7s) linear var(--delay, 0s) forwards;
+}
+
+@keyframes conf-x    { to { transform: translateX(var(--tx, 0px)); } }
+@keyframes conf-fade { 0%, 68% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes conf-y {
+  0%   { transform: translateY(0);            animation-timing-function: cubic-bezier(.16,.7,.36,1); }
+  38%  { transform: translateY(var(--ty, -180px)); animation-timing-function: cubic-bezier(.5,0,.86,.6); }
+  100% { transform: translateY(70vh); }
+}
+@keyframes conf-spin {
+  to { transform: rotate(var(--rot, 540deg)) rotateX(var(--rotx, 360deg)); }
+}
+
+
+/* ==========================================================================
+   11. ENTRANCE CHOREOGRAPHY
+   Background → logo → card → title → subtitle → fields → options → button
+   ========================================================================== */
+[data-step] {
+  opacity: 0;
+  transform: translateY(22px);
+  filter: blur(5px);
+  animation: step-in .85s var(--e-out) forwards;
+  animation-delay: calc(1.28s + (var(--n, 0) - 1) * .13s);
+}
+[data-step="1"] { --n: 1; }
+[data-step="2"] { --n: 2; }
+[data-step="3"] { --n: 3; }
+[data-step="4"] { --n: 4; }
+[data-step="5"] { --n: 5; }
+
+@keyframes step-in {
+  0%   { opacity: 0; transform: translateY(22px); filter: blur(5px); }
+  100% { opacity: 1; transform: translateY(0);    filter: blur(0);   }
+}
+
+
+/* ==========================================================================
+   12. RESPONSIVE
+   ========================================================================== */
+@media (max-width: 560px) {
+  .scene { max-width: 100%; }
+  .card__surface { border-radius: 26px; }
+  .card__content { padding: 30px 22px 26px; }
+  .field__box { height: 60px; }
+  .field__input { padding: 23px 14px 8px 45px; }
+  .btn { height: 54px; }
+  .options { margin: 16px 0 22px; }
+  /* Trim the heaviest background work on small screens. */
+  .backdrop__grid { display: none; }
+  .orb--lilac { display: none; }
+}
+
+@media (max-width: 400px) {
+  .stage { padding: 18px 14px; }
+  .card__content { padding: 26px 18px 22px; }
+  .intro { margin-bottom: 22px; }
+  .logo__mark { width: 56px; height: 56px; border-radius: 19px; }
+  .logo__mark svg { width: 28px; height: 28px; }
+  .options { flex-wrap: wrap; row-gap: 10px; }
+  .check__text, .forgot { font-size: .82rem; }
+  .success__badge { width: 76px; height: 76px; }
+  .success__badge svg { width: 44px; height: 44px; }
+}
+
+/* Short viewports: keep everything on screen. */
+@media (max-height: 700px) and (min-width: 561px) {
+  .logo { margin-bottom: 16px; }
+  .intro { margin-bottom: 22px; }
+  .field { margin-bottom: 13px; }
+  .footnote { margin-top: 16px; }
+}
+
+/* Touch devices get no tilt/parallax (JS also skips it). */
+@media (hover: none) {
+  .card { transform: none !important; }
+}
+
+
+/* ==========================================================================
+   13. REDUCED MOTION
+   Every entrance animation ends on its visible state, so collapsing the
+   durations leaves the page fully rendered — just still.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .12s !important;
+    transition-delay: 0ms !important;
+  }
+
+  .card__surface { opacity: 1; transform: none; filter: none; }
+  .card__glow { opacity: .6; }
+  .split, [data-step] { opacity: 1; transform: none; filter: none; }
+  .logo { opacity: 1; }
+  .card__shine, .btn__gloss, .particles { display: none; }
+  .card { transform: none !important; }
+
+  .card.is-success .success__badge,
+  .card.is-success .success__title,
+  .card.is-success .success__text,
+  .card.is-success .success__back { opacity: 1; transform: none; }
+  .card.is-success .success__circle,
+  .card.is-success .success__tick { stroke-dashoffset: 0; }
+}

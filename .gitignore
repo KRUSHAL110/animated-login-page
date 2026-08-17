@@ -1,0 +1,14 @@
+# Dependencies (this project has none, but keeps stray installs out)
+node_modules/
+package-lock.json
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
